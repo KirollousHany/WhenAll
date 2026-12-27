@@ -16,8 +16,8 @@ Groups waste days trading messages just to pick one time when everyone is free�
 ---
 
 ## Tech Stack
-- **Frontend:** Angular 22 (Standalone Components, Signals, Reactive Forms, `toSignal`, `withViewTransitions()`), Bootstrap 5.3 (custom Indigo/Emerald light palette), **Vitest** (`5` FSM tests)
-- **Backend:** ASP.NET Core Web API (.NET 11), Clean Architecture (4 layers), EF Core 11 + **SQL Server**, JWT Bearer Authentication, SHA-256 constant-time edit-key hashing, IP Rate Limiting, RFC 7807 `ProblemDetails`, **xUnit** (`30` tests)
+- **Frontend:** Angular 22 (Standalone Components, Signals, Reactive Forms, `toSignal`, `withViewTransitions()`), Bootstrap 5.3 (custom Indigo/Emerald light palette)
+- **Backend:** ASP.NET Core Web API (.NET 11), Clean Architecture (4 layers), EF Core 11 + **SQL Server**, JWT Bearer Authentication, SHA-256 constant-time edit-key hashing, IP Rate Limiting, RFC 7807 `ProblemDetails`
 
 ---
 
@@ -26,23 +26,13 @@ Groups waste days trading messages just to pick one time when everyone is free�
 ```text
 whenAll/
 ├── backend/
-│   ├── src/
-│   │   ├── WhenAll.Domain/           # Entities (User, Room, RoomDay, Participant, AvailabilityBlock), ValueObjects, AvailabilityMatcher
-│   │   ├── WhenAll.Application/      # Focused Services (Auth, HostRoom, PublicRoom, RoomCleanup), DTOs, Explicit Mappers
-│   │   ├── WhenAll.Infrastructure/   # SQL Server DbContext, Migrations, Repositories, JWT, PasswordHasher & Sha256SecretHasher
-│   │   └── WhenAll.Api/              # Thin Controllers (Auth, HostRooms, PublicRooms, Health), Rate Limiting, GlobalExceptionHandler
-│   └── tests/
-│       └── WhenAll.Tests/            # xUnit tests (Matching, Results Gate, Ownership, OpenCount, Host Exclusion, Edit Keys)
-├── diagrams/                         # Editable Mermaid (.mmd) sources & exported PNG diagrams
-└── frontend/                         # Angular 22 Standalone App + Bootstrap 5.3 (RTL/LTR) + Vitest
+│   └── src/
+│       ├── WhenAll.Domain/           # Entities (User, Room, RoomDay, Participant, AvailabilityBlock), ValueObjects, AvailabilityMatcher
+│       ├── WhenAll.Application/      # Focused Services (Auth, HostRoom, PublicRoom, RoomCleanup), DTOs, Explicit Mappers
+│       ├── WhenAll.Infrastructure/   # SQL Server DbContext, Migrations, Repositories, JWT, PasswordHasher & Sha256SecretHasher
+│       └── WhenAll.Api/              # Thin Controllers (Auth, HostRooms, PublicRooms, Health), Rate Limiting, GlobalExceptionHandler
+└── frontend/                         # Angular 22 Standalone App + Bootstrap 5.3 (RTL/LTR)
 ```
-
----
-
-## Diagrams
-- **Database Schema (ERD):** [1-database-schema-erd.png](diagrams/1-database-schema-erd.png) *(source: [erd.mmd](diagrams/erd.mmd))*
-- **System Architecture:** [2-system-architecture.png](diagrams/2-system-architecture.png) *(source: [system-architecture.mmd](diagrams/system-architecture.mmd))*
-- **Matching Algorithm:** [3-matching-algorithm.png](diagrams/3-matching-algorithm.png) *(source: [matching-algorithm.mmd](diagrams/matching-algorithm.mmd))*
 
 ---
 
@@ -70,21 +60,3 @@ npm install
 npx ng serve
 ```
 - App runs on `http://localhost:4200`.
-
-### 3. Tests
-```powershell
-# Backend (xUnit)
-cd backend
-dotnet test WhenAll.slnx
-
-# Frontend (Vitest)
-cd frontend
-npx ng test --watch=false
-```
-
----
-
-## Honest Limits (v1)
-- **Browser-bound edit keys:** Edit keys are stored only in `localStorage` of the browser used to submit. Clearing site data, using Incognito, or switching between an in-app chat browser and Chrome/Safari prevents editing that entry.
-- **No email recovery yet:** Without SMTP/email sending in v1, there is no "Forgot password" flow for host accounts.
-- **Lazy cleanup:** Expired rooms are deleted `7 days` after their last scheduled day on access rather than by a background scheduled job.
