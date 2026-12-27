@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WhenAll.Api/WhenAll.Api.csproj" />
+    <Project Path="src/WhenAll.Application/WhenAll.Application.csproj" />
+    <Project Path="src/WhenAll.Domain/WhenAll.Domain.csproj" />
+    <Project Path="src/WhenAll.Infrastructure/WhenAll.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WhenAll.Tests/WhenAll.Tests.csproj" />
+  </Folder>
+</Solution>

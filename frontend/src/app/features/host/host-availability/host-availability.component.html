@@ -1,0 +1,105 @@
+<section class="container py-3 py-md-5 wa-host-avail-container">
+  <div class="mb-3 wa-enter">
+    <a
+      [routerLink]="room() ? ['/rooms', room()!.id] : ['/rooms']"
+      class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+    >
+      <app-icon name="arrow-left" [size]="15" class="wa-flip-rtl" />
+      <span>{{ i18n.t('hostAvail.back') }}</span>
+    </a>
+  </div>
+
+  @if (facade.isLoading()) {
+    <div class="wa-card p-4 mb-3">
+      <app-skeleton width="55%" height="1.5rem" class="mb-2" />
+      <app-skeleton width="70%" height="0.9rem" />
+    </div>
+    <div class="wa-card p-4">
+      <app-skeleton width="100%" height="6rem" radius="0.75rem" />
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state
+      [title]="i18n.t('detail.errorTitle')"
+      [message]="errorMessage()!"
+      [retryLabel]="i18n.t('common.retry')"
+      (retry)="reload()"
+    />
+  } @else if (room(); as r) {
+    <div class="wa-card p-3 p-sm-4 mb-3 wa-enter">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1">
+        <h1 class="h4 fw-bold mb-0">{{ r.title }}</h1>
+        <app-timezone-pill [timeZoneId]="r.timeZoneId" />
+      </div>
+      <p class="small text-secondary mb-0">{{ i18n.t('hostAvail.subtitle') }}</p>
+    </div>
+
+    @if (r.isRevealed) {
+      <div class="wa-locked-banner p-3 mb-3 d-flex align-items-center gap-2 small fw-semibold">
+        <app-icon name="lock" [size]="16" />
+        <span>{{ i18n.t('join.lockedDesc') }}</span>
+      </div>
+    }
+
+    <p class="small text-secondary mb-3 px-1 d-flex align-items-start gap-2">
+      <app-icon name="clock" [size]="16" class="text-primary mt-1" />
+      <span>{{ i18n.t('join.helperBanner') }}</span>
+    </p>
+
+    <div class="d-flex flex-column gap-3 mb-3">
+      @for (day of r.days; track day; let idx = $index) {
+        <div class="wa-enter" [style.animation-delay.ms]="idx < 5 ? idx * 40 : 0">
+          <app-day-range-card
+            [dateIso]="day"
+            [startHour]="r.dailyStartHour"
+            [endHour]="r.dailyEndHour"
+            [selectedMinutes]="dayBlocksMap()[day] ?? []"
+            [pendingAnchor]="dayAnchorMap()[day] ?? null"
+            [disabled]="r.isRevealed || isBusyAllDays()"
+            (pointTapped)="onPointTapped(day, $event)"
+            (rangeRemoved)="onRangeRemoved(day, $event)"
+            (dayCleared)="onDayCleared(day)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (!r.isRevealed) {
+      <div class="wa-card p-3 mb-3">
+        <div class="form-check m-0 d-flex align-items-center gap-2">
+          <input
+            id="host-busy-all-days"
+            type="checkbox"
+            class="form-check-input m-0"
+            [checked]="isBusyAllDays()"
+            (change)="toggleBusyAllDays($any($event.target).checked)"
+          />
+          <label for="host-busy-all-days" class="form-check-label small fw-semibold m-0">
+            {{ i18n.t('join.busyToggle') }}
+          </label>
+        </div>
+      </div>
+
+      @if (validationError()) {
+        <div class="wa-alert-danger p-3 small mb-3 d-flex align-items-start gap-2" role="alert">
+          <app-icon name="alert-circle" [size]="16" class="mt-1" />
+          <span>{{ validationError() }}</span>
+        </div>
+      }
+
+      <div class="wa-sticky-save">
+        <button
+          type="button"
+          class="btn btn-primary w-100 py-3 d-inline-flex align-items-center justify-content-center gap-2"
+          [disabled]="facade.isSaving()"
+          (click)="save()"
+        >
+          @if (facade.isSaving()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          }
+          <app-icon name="check" [size]="18" />
+          <span>{{ data()?.hasSubmitted ? i18n.t('join.updateBtn') : i18n.t('join.saveBtn') }}</span>
+        </button>
+      </div>
+    }
+  }
+</section>

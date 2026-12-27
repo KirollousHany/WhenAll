@@ -1,0 +1,219 @@
+<section class="container py-4 py-md-5" style="max-width: 56rem;">
+  <div class="d-flex align-items-center justify-content-between mb-3 wa-enter">
+    <a routerLink="/rooms" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+      <app-icon name="arrow-left" [size]="15" class="wa-flip-rtl" />
+      <span>{{ i18n.t('detail.back') }}</span>
+    </a>
+
+    @if (room()) {
+      <button
+        type="button"
+        class="btn btn-sm btn-danger-soft d-inline-flex align-items-center gap-1"
+        (click)="confirmDeleteOpen.set(true)"
+      >
+        <app-icon name="trash" [size]="14" />
+        <span>{{ i18n.t('detail.deleteBtn') }}</span>
+      </button>
+    }
+  </div>
+
+  @if (facade.isLoading()) {
+    <div class="wa-card p-4 p-md-5">
+      <app-skeleton width="45%" height="1.75rem" class="mb-3" />
+      <app-skeleton width="65%" height="1rem" class="mb-4" />
+      <app-skeleton width="100%" height="3.2rem" radius="0.75rem" class="mb-4" />
+      <div class="row g-3">
+        <div class="col-md-6"><app-skeleton width="100%" height="6rem" radius="0.75rem" /></div>
+        <div class="col-md-6"><app-skeleton width="100%" height="6rem" radius="0.75rem" /></div>
+      </div>
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state
+      [title]="i18n.t('detail.errorTitle')"
+      [message]="errorMessage()!"
+      [retryLabel]="i18n.t('common.retry')"
+      (retry)="reload()"
+    />
+  } @else if (room(); as r) {
+    <div class="wa-card p-4 p-md-5 mb-3 wa-enter">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+        <div>
+          <h1 class="h3 fw-bold mb-2">{{ r.title }}</h1>
+          <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
+            <app-timezone-pill [timeZoneId]="r.timeZoneId" />
+            <span class="d-inline-flex align-items-center gap-1 tabular-nums">
+              <app-icon name="clock" [size]="14" />
+              <span>{{ windowLabel() }}</span>
+            </span>
+          </div>
+        </div>
+        <app-status-badge [status]="r.status" />
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        @for (day of r.days; track day) {
+          <span class="wa-date-tag">{{ formatDay(day) }}</span>
+        }
+      </div>
+
+      <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+          <span class="fw-bold text-primary tabular-nums">
+            {{ i18n.t('detail.progressLabel', { submitted: r.submittedCount, total: r.expectedParticipants }) }}
+          </span>
+          <span class="text-muted tabular-nums">{{ (progressRatio() * 100).toFixed(0) }}%</span>
+        </div>
+        <div class="wa-progress-track" aria-hidden="true">
+          <div
+            class="wa-progress-fill"
+            [class.wa-progress-ready]="r.status === 'Ready'"
+            [style.transform]="'scaleX(' + progressRatio() + ')'"
+          ></div>
+        </div>
+      </div>
+
+      <div class="wa-share-box p-3 rounded-4 mb-4">
+        <div class="d-flex align-items-center gap-2 fw-bold small mb-1">
+          <app-icon name="link" [size]="15" />
+          <span>{{ i18n.t('detail.shareTitle') }}</span>
+        </div>
+        <p class="small text-secondary mb-2">{{ i18n.t('detail.shareDesc') }}</p>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <input
+            type="text"
+            class="form-control form-control-sm wa-share-input"
+            readonly
+            [value]="shareUrl()"
+            (focus)="$any($event.target).select()"
+          />
+          <button
+            type="button"
+            class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-1 flex-shrink-0"
+            [class.wa-btn-copied]="copied()"
+            (click)="copyLink()"
+          >
+            <app-icon [name]="copied() ? 'check' : 'copy'" [size]="14" />
+            <span>{{ copied() ? i18n.t('rooms.copied') : i18n.t('rooms.copyLink') }}</span>
+          </button>
+        </div>
+
+        @if (!r.isRevealed) {
+          <div class="mt-3 pt-2 border-top border-primary-subtle">
+            <a
+              [routerLink]="['/rooms', r.id, 'availability']"
+              class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
+            >
+              <app-icon name="clock" [size]="14" />
+              <span>{{
+                hostPending()
+                  ? i18n.t('detail.enterMyAvailability')
+                  : i18n.t('detail.editMyAvailability')
+              }}</span>
+            </a>
+          </div>
+        }
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="wa-roster-box p-3 rounded-4 h-100">
+            <h2 class="h6 fw-bold mb-2 d-flex align-items-center gap-2">
+              <app-icon name="check-circle" [size]="16" class="text-success" />
+              <span>{{ i18n.t('detail.submittedTitle', { count: r.submittedParticipants.length }) }}</span>
+            </h2>
+            @if (r.submittedParticipants.length === 0) {
+              <p class="small text-muted mb-0">{{ i18n.t('detail.submittedEmpty') }}</p>
+            } @else {
+              <div class="d-flex flex-wrap gap-2">
+                @for (p of r.submittedParticipants; track p.id) {
+                  <span class="wa-person-pill wa-person-done">
+                    <span>{{ p.displayName }}</span>
+                    @if (p.isHost) {
+                      <small class="opacity-75">· {{ i18n.t('detail.hostTag') }}</small>
+                    }
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="wa-roster-box p-3 rounded-4 h-100">
+            <h2 class="h6 fw-bold mb-2 d-flex align-items-center gap-2">
+              <app-icon name="clock" [size]="16" class="text-warning" />
+              <span class="tabular-nums">{{ i18n.t('detail.pendingTitle', { count: remainingCount() }) }}</span>
+            </h2>
+            @if (remainingCount() === 0) {
+              <p class="small text-success mb-0 fw-semibold">{{ i18n.t('detail.pendingEmpty') }}</p>
+            } @else {
+              @if (r.pendingParticipants.length > 0) {
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  @for (p of r.pendingParticipants; track p.id) {
+                    <span class="wa-person-pill">
+                      <span>{{ p.displayName }}</span>
+                      @if (p.isHost) {
+                        <small class="opacity-75">· {{ i18n.t('detail.hostTag') }}</small>
+                      }
+                    </span>
+                  }
+                </div>
+              }
+              @if (unnamedSpotsRemaining() > 0) {
+                <p class="small text-secondary mb-0 tabular-nums">
+                  {{
+                    unnamedSpotsRemaining() === 1
+                      ? i18n.t('detail.waitingUnnamedOne')
+                      : i18n.t('detail.waitingUnnamedMany', { count: unnamedSpotsRemaining() })
+                  }}
+                </p>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <app-room-results-panel
+        [room]="r"
+        [results]="facade.results()"
+        [isLoadingResults]="facade.isLoadingResults()"
+        [isRevealing]="facade.isSaving()"
+        [errorMessage]="resultsErrorMessage()"
+        (revealRequested)="onRevealRequested($event)"
+        (retryRequested)="retryResults()"
+      />
+    </div>
+
+    <app-confirm-modal
+      [open]="confirmEarlyRevealOpen()"
+      [title]="i18n.t('results.earlyConfirmTitle')"
+      [message]="
+        pendingNamesText()
+          ? i18n.t('results.earlyConfirmBody', { names: pendingNamesText() })
+          : i18n.t('results.earlyConfirmBodyNoNames', {
+              submitted: r.submittedCount,
+              total: r.expectedParticipants
+            })
+      "
+      [confirmLabel]="i18n.t('results.earlyConfirmCta')"
+      [cancelLabel]="i18n.t('common.cancel')"
+      [busy]="facade.isSaving()"
+      (cancelled)="confirmEarlyRevealOpen.set(false)"
+      (confirmed)="confirmEarlyReveal()"
+    />
+
+    <app-confirm-modal
+      [open]="confirmDeleteOpen()"
+      [title]="i18n.t('rooms.deleteRoomConfirmTitle', { title: r.title })"
+      [message]="i18n.t('rooms.deleteRoomConfirmBody')"
+      [confirmLabel]="i18n.t('rooms.deleteRoomConfirmCta')"
+      [cancelLabel]="i18n.t('common.cancel')"
+      [destructive]="true"
+      [busy]="facade.isSaving()"
+      (cancelled)="confirmDeleteOpen.set(false)"
+      (confirmed)="confirmDelete()"
+    />
+  }
+</section>

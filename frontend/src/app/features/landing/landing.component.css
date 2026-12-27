@@ -1,0 +1,135 @@
+.wa-eyebrow {
+  padding: 0.375rem 0.8rem;
+  border-radius: 999px;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.wa-hero-title {
+  font-size: clamp(2.1rem, 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.wa-hero-subtitle {
+  font-size: 1.05rem;
+  max-width: 34rem;
+}
+
+:host-context(html[dir='rtl']) .wa-cta-arrow {
+  transform: scaleX(-1);
+}
+
+.wa-preview-card {
+  box-shadow: var(--shadow-md);
+}
+
+.wa-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.wa-preview-progress {
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.wa-preview-progress-bar {
+  height: 100%;
+  width: 80%;
+  border-radius: 999px;
+  background-color: var(--color-accent);
+  transform-origin: left center;
+}
+
+:host-context(html[dir='rtl']) .wa-preview-progress-bar {
+  transform-origin: right center;
+}
+
+.wa-preview-day {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-color);
+}
+
+.wa-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.wa-preview-hour {
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wa-preview-hour-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.wa-preview-chip {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.wa-match-preview {
+  background-color: var(--color-accent-soft);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.wa-match-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-accent);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wa-match-label {
+  color: var(--color-accent-dark);
+}
+
+.wa-benefit-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wa-benefit-accent {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+}

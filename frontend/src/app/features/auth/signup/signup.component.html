@@ -1,0 +1,98 @@
+<section class="container py-5" style="max-width: 28rem;">
+  <div class="wa-card p-4 p-md-5 wa-enter">
+    <div class="text-center mb-4">
+      <h1 class="h3 fw-bold mb-2">{{ i18n.t('auth.signupTitle') }}</h1>
+      <p class="small text-secondary mb-0">{{ i18n.t('auth.signupSubtitle') }}</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="wa-alert-danger p-3 small mb-3 d-flex align-items-start gap-2" role="alert">
+        <app-icon name="alert-circle" [size]="17" class="mt-1" />
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="mb-3">
+        <label for="signup-name" class="form-label">{{ i18n.t('auth.displayName') }}</label>
+        <input
+          id="signup-name"
+          type="text"
+          class="form-control"
+          autocomplete="name"
+          formControlName="displayName"
+          [placeholder]="i18n.t('auth.displayNamePlaceholder')"
+          [class.is-invalid]="form.controls.displayName.touched && form.controls.displayName.invalid"
+        />
+        @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
+          <div class="invalid-feedback">{{ i18n.t('auth.errNameRequired') }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="signup-email" class="form-label">{{ i18n.t('auth.email') }}</label>
+        <input
+          id="signup-email"
+          type="email"
+          class="form-control"
+          autocomplete="email"
+          formControlName="email"
+          [placeholder]="i18n.t('auth.emailPlaceholder')"
+          [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <div class="invalid-feedback">{{ i18n.t('auth.errEmailInvalid') }}</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="signup-password" class="form-label">{{ i18n.t('auth.password') }}</label>
+        <div class="position-relative">
+          <input
+            id="signup-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="form-control wa-password-input"
+            autocomplete="new-password"
+            formControlName="password"
+            [placeholder]="i18n.t('auth.passwordPlaceholder')"
+            [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          <button
+            type="button"
+            class="wa-password-toggle"
+            [attr.aria-label]="showPassword() ? i18n.t('auth.passwordHide') : i18n.t('auth.passwordShow')"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+          </button>
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <div class="small text-danger mt-1">{{ i18n.t('auth.errPasswordMin') }}</div>
+        }
+      </div>
+
+      <p class="small text-muted d-flex align-items-start gap-2 mb-4">
+        <app-icon name="shield" [size]="15" class="mt-1" />
+        <span>{{ i18n.t('auth.noResetNote') }}</span>
+      </p>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2"
+        [disabled]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        }
+        <span>{{ i18n.t('auth.signupButton') }}</span>
+      </button>
+    </form>
+
+    <p class="small text-center text-secondary mt-4 mb-0">
+      {{ i18n.t('auth.haveAccount') }}
+      <a routerLink="/login" class="fw-semibold text-decoration-none" style="color: var(--color-primary);">
+        {{ i18n.t('auth.goLogin') }}
+      </a>
+    </p>
+  </div>
+</section>

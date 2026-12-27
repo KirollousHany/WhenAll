@@ -1,0 +1,273 @@
+@if (room().status === 'Collecting') {
+  <div class="wa-card p-4 p-md-5 wa-enter wa-enter-delay-1">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+      <div class="d-flex align-items-start gap-3">
+        <div class="wa-gate-icon">
+          <app-icon name="lock" [size]="20" />
+        </div>
+        <div>
+          <h2 class="h5 fw-bold mb-1">{{ i18n.t('results.waitingTitle') }}</h2>
+          <p class="small text-secondary mb-0">
+            {{ i18n.t('results.waitingDesc', { count: remainingCount() }) }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0"
+        [disabled]="isRevealing()"
+        (click)="revealRequested.emit(true)"
+      >
+        <app-icon name="eye" [size]="16" />
+        <span>{{ i18n.t('results.showNowBtn') }}</span>
+      </button>
+    </div>
+  </div>
+} @else if (room().status === 'Ready') {
+  <div class="wa-card wa-ready-card p-4 p-md-5 wa-enter wa-enter-delay-1">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+      <div class="d-flex align-items-start gap-3">
+        <div class="wa-ready-icon">
+          <app-icon name="sparkles" [size]="21" />
+        </div>
+        <div>
+          <h2 class="h5 fw-bold mb-1">{{ i18n.t('results.readyTitle') }}</h2>
+          <p class="small text-secondary mb-0">
+            {{ i18n.t('results.readyDesc', { total: room().expectedParticipants }) }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0"
+        [disabled]="isRevealing()"
+        (click)="revealRequested.emit(false)"
+      >
+        @if (isRevealing()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        }
+        <app-icon name="check-circle" [size]="17" />
+        <span>{{ i18n.t('results.revealBtn') }}</span>
+      </button>
+    </div>
+  </div>
+} @else {
+  <!-- Revealed results -->
+  @if (isLoadingResults()) {
+    <div class="wa-card p-4 p-md-5">
+      <app-skeleton width="45%" height="1.4rem" class="mb-2" />
+      <app-skeleton width="65%" height="0.9rem" class="mb-4" />
+      <app-skeleton width="100%" height="4.25rem" radius="0.85rem" class="mb-2" />
+      <app-skeleton width="100%" height="4.25rem" radius="0.85rem" />
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state
+      [title]="i18n.t('results.errorTitle')"
+      [message]="errorMessage()!"
+      [retryLabel]="i18n.t('common.retry')"
+      (retry)="retryRequested.emit()"
+    />
+  } @else if (results(); as res) {
+    <div class="wa-card p-4 p-md-5 wa-enter">
+      @if (res.isEarlyReveal) {
+        <div class="wa-early-banner p-3 mb-4 small fw-semibold d-flex align-items-start gap-2">
+          <app-icon name="alert-circle" [size]="16" class="mt-1" />
+          <span>
+            {{
+              res.didNotSubmitNames.length > 0
+                ? i18n.t('results.earlyBanner', {
+                    submitted: res.totalSubmitted,
+                    total: res.expectedParticipants,
+                    names: res.didNotSubmitNames.join(', ')
+                  })
+                : i18n.t('results.earlyBannerNoNames', {
+                    submitted: res.totalSubmitted,
+                    total: res.expectedParticipants,
+                    missing: res.expectedParticipants - res.totalSubmitted
+                  })
+            }}
+          </span>
+        </div>
+      }
+
+      @if (res.tier === 'NoSubmissions') {
+        <app-empty-state
+          icon="users"
+          [title]="i18n.t('results.noSubmissionsTitle')"
+          [description]="i18n.t('results.noSubmissionsDesc')"
+        />
+      } @else if (res.tier === 'NoAvailability') {
+        <app-empty-state
+          icon="calendar"
+          [title]="i18n.t('results.noAvailabilityTitle')"
+          [description]="i18n.t('results.noAvailabilityDesc')"
+        />
+      } @else {
+        <div class="d-flex align-items-start gap-3 mb-4">
+          <div
+            class="wa-tier-icon"
+            [class.wa-tier-full]="res.tier === 'FullMatch'"
+            [class.wa-tier-partial]="res.tier === 'PartialMatch'"
+            [class.wa-tier-below]="res.tier === 'BelowHalfFallback'"
+          >
+            <app-icon
+              [name]="res.tier === 'FullMatch' ? 'check-circle' : 'alert-circle'"
+              [size]="22"
+            />
+          </div>
+          <div>
+            <h2 class="h5 fw-bold mb-1">
+              @switch (res.tier) {
+                @case ('FullMatch') {
+                  {{ i18n.t('results.fullMatchTitle') }}
+                }
+                @case ('PartialMatch') {
+                  {{ i18n.t('results.partialTitle') }}
+                }
+                @default {
+                  {{ i18n.t('results.belowHalfTitle') }}
+                }
+              }
+            </h2>
+            <p class="small text-secondary mb-0">
+              @switch (res.tier) {
+                @case ('FullMatch') {
+                  {{ i18n.t('results.fullMatchDesc') }}
+                }
+                @case ('PartialMatch') {
+                  {{
+                    i18n.t('results.partialDesc', {
+                      threshold: res.halfThreshold,
+                      submitted: res.totalSubmitted
+                    })
+                  }}
+                }
+                @default {
+                  {{ i18n.t('results.belowHalfDesc', { threshold: res.halfThreshold }) }}
+                }
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          @for (w of res.windows; track w.date + '-' + w.startMinute; let idx = $index) {
+            <div
+              class="wa-window-row p-3 rounded-4 wa-enter"
+              [class.wa-window-full]="res.tier === 'FullMatch'"
+              [style.animation-delay.ms]="idx < 8 ? idx * 35 : 0"
+            >
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                  <div class="fw-bold tabular-nums">
+                    {{ formatDay(w.date) }} · {{ formatWindow(w) }}
+                  </div>
+                  <div class="small text-secondary tabular-nums">
+                    {{ durationLabel(w.durationMinutes) }}
+                  </div>
+                </div>
+
+                <span
+                  class="wa-count-badge tabular-nums"
+                  [class.wa-count-full]="w.freeCount === w.totalSubmitted"
+                >
+                  {{ w.freeCount }}/{{ w.totalSubmitted }}
+                </span>
+              </div>
+
+              @if (w.unavailableNames.length > 0) {
+                <div class="small wa-unavail-line mt-2 pt-2 border-top d-flex align-items-start gap-1">
+                  <app-icon name="x" [size]="14" class="mt-1" />
+                  <span>{{ i18n.t('results.notAvailable', { names: w.unavailableNames.join(', ') }) }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Progressive step-down sections revealed one group size at a time (e.g. 3/4, then 2/4) -->
+        @for (group of visibleExtraGroups(); track group.count) {
+          <div class="mt-4 pt-3 border-top wa-enter">
+            <h3 class="h6 fw-bold mb-3 d-flex align-items-center gap-2 text-secondary tabular-nums">
+              <app-icon name="users" [size]="15" />
+              <span>
+                {{
+                  i18n.t('results.extraGroupHeading', {
+                    count: group.count,
+                    total: res.totalSubmitted
+                  })
+                }}
+              </span>
+            </h3>
+
+            <div class="d-flex flex-column gap-2">
+              @for (w of group.windows; track w.date + '-' + w.startMinute; let idx = $index) {
+                <div
+                  class="wa-window-row p-3 rounded-4 wa-enter"
+                  [style.animation-delay.ms]="idx < 6 ? idx * 35 : 0"
+                >
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                      <div class="fw-bold tabular-nums">
+                        {{ formatDay(w.date) }} · {{ formatWindow(w) }}
+                      </div>
+                      <div class="small text-secondary tabular-nums">
+                        {{ durationLabel(w.durationMinutes) }}
+                      </div>
+                    </div>
+
+                    <span class="wa-count-badge tabular-nums">
+                      {{ w.freeCount }}/{{ w.totalSubmitted }}
+                    </span>
+                  </div>
+
+                  @if (w.unavailableNames.length > 0) {
+                    <div class="small wa-unavail-line mt-2 pt-2 border-top d-flex align-items-start gap-1">
+                      <app-icon name="x" [size]="14" class="mt-1" />
+                      <span>{{ i18n.t('results.notAvailable', { names: w.unavailableNames.join(', ') }) }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        @if (nextLowerCount(); as nextCount) {
+          <div class="wa-more-prompt p-3 p-sm-4 rounded-4 mt-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 wa-enter">
+            <div>
+              <div class="fw-bold small mb-1">{{ i18n.t('results.moreTitle') }}</div>
+              <div class="small text-secondary">{{ i18n.t('results.moreDesc') }}</div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0 tabular-nums"
+              (click)="revealNextGroup()"
+            >
+              <app-icon name="users" [size]="15" />
+              <span>
+                {{
+                  i18n.t('results.showFewerBtn', {
+                    count: nextCount,
+                    total: res.totalSubmitted
+                  })
+                }}
+              </span>
+            </button>
+          </div>
+        } @else if (hasReachedHalf()) {
+          <p class="small text-muted text-center mt-3 mb-0 tabular-nums">
+            {{
+              i18n.t('results.reachedHalfNote', {
+                half: res.halfThreshold,
+                total: res.totalSubmitted
+              })
+            }}
+          </p>
+        }
+      }
+    </div>
+  }
+}

@@ -1,0 +1,109 @@
+<section class="container py-5 py-lg-6" style="max-width: 68rem;">
+  <div class="row align-items-center g-4 g-lg-5">
+    <div class="col-lg-6 wa-enter">
+      <div class="wa-eyebrow d-inline-flex align-items-center gap-2 mb-3">
+        <app-icon name="sparkles" [size]="14" />
+        <span>{{ i18n.t('landing.eyebrow') }}</span>
+      </div>
+
+      <h1 class="wa-hero-title mb-3">
+        {{ i18n.t('landing.title') }}
+      </h1>
+
+      <p class="wa-hero-subtitle text-secondary mb-4">
+        {{ i18n.t('landing.subtitle') }}
+      </p>
+
+      <a
+        [routerLink]="auth.isAuthenticated() ? '/rooms' : '/signup'"
+        class="btn btn-primary btn-lg d-inline-flex align-items-center gap-2 px-4 py-3"
+      >
+        <span>{{
+          auth.isAuthenticated() ? i18n.t('landing.ctaAuthenticated') : i18n.t('landing.cta')
+        }}</span>
+        <app-icon name="arrow-right" [size]="18" class="wa-cta-arrow" />
+      </a>
+    </div>
+
+    <div class="col-lg-6 wa-enter wa-enter-delay-1">
+      <div class="wa-card p-4 wa-preview-card">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-0">{{ i18n.t('landing.preview.title') }}</h2>
+            <span class="small text-muted tabular-nums">{{ i18n.t('landing.preview.progress') }}</span>
+          </div>
+          <span class="wa-pill-badge">
+            <app-icon name="clock" [size]="13" />
+            <span>Africa/Cairo</span>
+          </span>
+        </div>
+
+        <div class="wa-preview-progress mb-4" aria-hidden="true">
+          <div class="wa-preview-progress-bar"></div>
+        </div>
+
+        <div class="wa-preview-day p-3 rounded-4 mb-3">
+          <div class="small fw-semibold text-secondary mb-2 d-flex align-items-center gap-1">
+            <app-icon name="calendar" [size]="14" />
+            <span>{{ i18n.t('landing.preview.day') }}</span>
+          </div>
+          <div class="wa-preview-grid tabular-nums mb-2">
+            @for (hour of previewHours; track hour.label) {
+              <div
+                class="wa-preview-hour"
+                [class.wa-preview-hour-active]="hour.active"
+              >
+                {{ hour.label }}
+              </div>
+            }
+          </div>
+          <div class="wa-preview-chip small fw-semibold tabular-nums">
+            {{ i18n.t('landing.preview.range') }}
+          </div>
+        </div>
+
+        <div class="wa-match-preview p-3 rounded-4 d-flex align-items-center gap-3">
+          <div class="wa-match-icon">
+            <app-icon name="check-circle" [size]="20" />
+          </div>
+          <div>
+            <div class="small fw-semibold wa-match-label">
+              {{ i18n.t('landing.preview.matchLabel') }}
+            </div>
+            <div class="fw-bold tabular-nums">{{ i18n.t('landing.preview.matchTime') }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-5">
+    <div class="col-md-4 wa-enter wa-enter-delay-1">
+      <div class="wa-card p-4 h-100 wa-card-interactive">
+        <div class="wa-benefit-icon mb-3">
+          <app-icon name="users" [size]="19" />
+        </div>
+        <h3 class="h6 fw-bold mb-1">{{ i18n.t('landing.benefit1.title') }}</h3>
+        <p class="small text-secondary mb-0">{{ i18n.t('landing.benefit1.desc') }}</p>
+      </div>
+    </div>
+    <div class="col-md-4 wa-enter wa-enter-delay-2">
+      <div class="wa-card p-4 h-100 wa-card-interactive">
+        <div class="wa-benefit-icon mb-3">
+          <app-icon name="clock" [size]="19" />
+        </div>
+        <h3 class="h6 fw-bold mb-1">{{ i18n.t('landing.benefit2.title') }}</h3>
+        <p class="small text-secondary mb-0">{{ i18n.t('landing.benefit2.desc') }}</p>
+      </div>
+    </div>
+    <div class="col-md-4 wa-enter wa-enter-delay-3">
+      <div class="wa-card p-4 h-100 wa-card-interactive">
+        <div class="wa-benefit-icon wa-benefit-accent mb-3">
+          <app-icon name="check-circle" [size]="19" />
+        </div>
+        <h3 class="h6 fw-bold mb-1">{{ i18n.t('landing.benefit3.title') }}</h3>
+        <p class="small text-secondary mb-0">{{ i18n.t('landing.benefit3.desc') }}</p>
+      </div>
+    </div>
+  </div>
+</section>

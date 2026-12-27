@@ -1,0 +1,101 @@
+.wa-join-container {
+  max-width: 42rem;
+  padding-bottom: 5.5rem;
+}
+
+.wa-progress-track {
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.wa-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+.wa-progress-ready {
+  background-color: var(--color-accent);
+}
+
+:host-context(html[dir='rtl']) .wa-progress-fill {
+  transform-origin: right center;
+}
+
+.wa-name-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (min-width: 576px) {
+  .wa-name-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wa-name-btn {
+  min-height: 3.35rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--ease-out-expo);
+}
+
+.wa-name-btn:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.wa-name-btn:active {
+  transform: scale(0.97);
+}
+
+.wa-host-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  opacity: 0.85;
+}
+
+.wa-avatar-badge {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wa-locked-banner {
+  border-radius: var(--radius-md);
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning);
+  border: 1px solid rgba(180, 83, 9, 0.2);
+}
+
+.wa-sticky-save {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+}

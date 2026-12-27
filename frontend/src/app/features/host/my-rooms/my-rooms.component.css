@@ -1,0 +1,46 @@
+.wa-room-title {
+  color: var(--text-primary);
+  transition: color 150ms ease;
+}
+
+.wa-room-title:hover {
+  color: var(--color-primary);
+}
+
+.wa-progress-track {
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.wa-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+.wa-progress-ready {
+  background-color: var(--color-accent);
+}
+
+:host-context(html[dir='rtl']) .wa-progress-fill {
+  transform-origin: right center;
+}
+
+:host-context(html[dir='rtl']) .wa-flip-rtl {
+  transform: scaleX(-1);
+}
+
+.wa-push-end {
+  margin-inline-start: auto;
+}
+
+.wa-btn-copied {
+  background-color: var(--color-accent-soft);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--color-accent-dark);
+}

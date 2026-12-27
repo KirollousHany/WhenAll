@@ -1,0 +1,22 @@
+.wa-navbar {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 1030;
+}
+
+.wa-brand {
+  color: var(--text-primary);
+}
+
+.wa-nav-btn {
+  padding: 0.42rem 0.78rem;
+  font-size: 0.84rem;
+  border-radius: 0.625rem;
+}
+
+.wa-nav-link-active {
+  border-color: var(--color-primary-border);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}

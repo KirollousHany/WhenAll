@@ -1,0 +1,179 @@
+<section class="container py-4 py-md-5" style="max-width: 60rem;">
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 wa-enter">
+    <div>
+      <h1 class="h3 fw-bold mb-1">{{ i18n.t('rooms.title') }}</h1>
+      <p class="small text-secondary mb-0">
+        {{ i18n.t('rooms.greeting', { name: auth.user()?.displayName ?? '' }) }}
+        · <span class="text-muted">{{ auth.user()?.email }}</span>
+      </p>
+    </div>
+
+    <a routerLink="/rooms/new" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2">
+      <app-icon name="plus" [size]="17" />
+      <span>{{ i18n.t('rooms.newRoomBtn') }}</span>
+    </a>
+  </div>
+
+  <!-- Loading state: card-shaped skeletons -->
+  @if (facade.isLoading()) {
+    <div class="row g-3 mb-4">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="col-md-6">
+          <div class="wa-card p-4">
+            <div class="d-flex justify-content-between mb-3">
+              <app-skeleton width="55%" height="1.25rem" />
+              <app-skeleton width="4.5rem" height="1.5rem" radius="999px" />
+            </div>
+            <app-skeleton width="70%" height="0.85rem" class="mb-3" />
+            <app-skeleton width="100%" height="0.45rem" radius="999px" class="mb-3" />
+            <div class="d-flex gap-2">
+              <app-skeleton width="5rem" height="2.2rem" />
+              <app-skeleton width="6rem" height="2.2rem" />
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (errorMessage()) {
+    <!-- Error state -->
+    <div class="mb-4">
+      <app-error-state
+        [title]="i18n.t('rooms.errorTitle')"
+        [message]="errorMessage()!"
+        [retryLabel]="i18n.t('common.retry')"
+        (retry)="facade.loadRooms()"
+      />
+    </div>
+  } @else if (facade.rooms().length === 0) {
+    <!-- Empty state -->
+    <div class="mb-4">
+      <app-empty-state
+        icon="calendar"
+        [title]="i18n.t('rooms.emptyTitle')"
+        [description]="i18n.t('rooms.emptyDesc')"
+      >
+        <a routerLink="/rooms/new" class="btn btn-primary d-inline-flex align-items-center gap-2">
+          <app-icon name="plus" [size]="16" />
+          <span>{{ i18n.t('rooms.createFirstCta') }}</span>
+        </a>
+      </app-empty-state>
+    </div>
+  } @else {
+    <!-- Success state: room cards -->
+    <div class="row g-3 mb-4">
+      @for (room of facade.rooms(); track room.id; let idx = $index) {
+        <div class="col-md-6 wa-enter" [style.animation-delay.ms]="idx < 6 ? idx * 45 : 0">
+          <article class="wa-card wa-card-interactive p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+              <a
+                [routerLink]="['/rooms', room.id]"
+                class="h5 fw-bold text-decoration-none wa-room-title mb-0"
+              >
+                {{ room.title }}
+              </a>
+              <app-status-badge [status]="room.status" />
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary mb-3">
+              <span class="d-inline-flex align-items-center gap-1">
+                <app-icon name="calendar" [size]="14" />
+                <span>{{ formatDateRange(room) }}</span>
+              </span>
+              <span class="text-muted">·</span>
+              <span class="d-inline-flex align-items-center gap-1 tabular-nums">
+                <app-icon name="clock" [size]="14" />
+                <span>{{ formatWindow(room) }}</span>
+              </span>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center small mb-1">
+                <span class="fw-semibold text-primary tabular-nums">
+                  {{ i18n.t('rooms.progress', { submitted: room.submittedCount, total: room.expectedParticipants }) }}
+                </span>
+                <app-timezone-pill [timeZoneId]="room.timeZoneId" />
+              </div>
+              <div class="wa-progress-track" aria-hidden="true">
+                <div
+                  class="wa-progress-fill"
+                  [class.wa-progress-ready]="room.status === 'Ready'"
+                  [style.transform]="'scaleX(' + progressRatio(room) + ')'"
+                ></div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-2 border-top">
+              <a
+                [routerLink]="['/rooms', room.id]"
+                class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
+              >
+                <span>{{ i18n.t('rooms.openBtn') }}</span>
+                <app-icon name="chevron-right" [size]="14" class="wa-flip-rtl" />
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                [class.wa-btn-copied]="copiedRoomId() === room.id"
+                (click)="copyShareLink(room)"
+              >
+                <app-icon [name]="copiedRoomId() === room.id ? 'check' : 'copy'" [size]="14" />
+                <span>{{ copiedRoomId() === room.id ? i18n.t('rooms.copied') : i18n.t('rooms.copyLink') }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-sm btn-danger-soft d-inline-flex align-items-center gap-1 wa-push-end"
+                [attr.aria-label]="i18n.t('rooms.deleteRoomBtn')"
+                (click)="roomToDelete.set(room)"
+              >
+                <app-icon name="trash" [size]="14" />
+              </button>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="wa-card p-4 mt-4 wa-enter wa-enter-delay-1">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+      <div>
+        <h2 class="h6 fw-bold mb-1">{{ i18n.t('rooms.dangerTitle') }}</h2>
+        <p class="small text-secondary mb-0">{{ i18n.t('rooms.dangerDesc') }}</p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-danger-soft d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0"
+        (click)="confirmDeleteAccountOpen.set(true)"
+      >
+        <app-icon name="trash" [size]="16" />
+        <span>{{ i18n.t('rooms.deleteAccountBtn') }}</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<app-confirm-modal
+  [open]="roomToDelete() !== null"
+  [title]="i18n.t('rooms.deleteRoomConfirmTitle', { title: roomToDelete()?.title ?? '' })"
+  [message]="i18n.t('rooms.deleteRoomConfirmBody')"
+  [confirmLabel]="i18n.t('rooms.deleteRoomConfirmCta')"
+  [cancelLabel]="i18n.t('common.cancel')"
+  [destructive]="true"
+  [busy]="facade.isSaving()"
+  (cancelled)="roomToDelete.set(null)"
+  (confirmed)="confirmDeleteRoom()"
+/>
+
+<app-confirm-modal
+  [open]="confirmDeleteAccountOpen()"
+  [title]="i18n.t('rooms.deleteConfirmTitle')"
+  [message]="i18n.t('rooms.deleteConfirmBody')"
+  [confirmLabel]="i18n.t('rooms.deleteConfirmCta')"
+  [cancelLabel]="i18n.t('common.cancel')"
+  [destructive]="true"
+  [busy]="isDeletingAccount()"
+  (cancelled)="confirmDeleteAccountOpen.set(false)"
+  (confirmed)="confirmDeleteAccount()"
+/>

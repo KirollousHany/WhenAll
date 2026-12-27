@@ -1,0 +1,65 @@
+<div class="wa-card p-3 p-sm-4 wa-day-card" [class.wa-day-card-disabled]="disabled()">
+  <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+      <app-icon name="calendar" [size]="16" class="text-primary" />
+      <span>{{ dayTitle() }}</span>
+    </h2>
+
+    @if (ranges().length > 0 && !disabled()) {
+      <button
+        type="button"
+        class="btn btn-sm btn-link text-muted text-decoration-none p-0 small fw-semibold"
+        (click)="dayCleared.emit()"
+      >
+        {{ i18n.t('join.clearDay') }}
+      </button>
+    }
+  </div>
+
+  <div class="wa-point-grid tabular-nums" role="group" [attr.aria-label]="dayTitle()">
+    @for (minute of pointMinutes(); track minute) {
+      @let st = pointState(minute);
+      <button
+        type="button"
+        class="wa-point-btn"
+        [class.wa-point-anchor]="st === 'anchor'"
+        [class.wa-point-selected]="st === 'start' || st === 'mid' || st === 'end'"
+        [class.wa-point-start]="st === 'start'"
+        [class.wa-point-mid]="st === 'mid'"
+        [class.wa-point-end]="st === 'end'"
+        [attr.aria-pressed]="st === 'start' || st === 'mid' || st === 'end' || st === 'anchor'"
+        [disabled]="disabled()"
+        (click)="pointTapped.emit(minute)"
+      >
+        {{ pointLabel(minute) }}
+      </button>
+    }
+  </div>
+
+  @if (pendingAnchor() !== null && !disabled()) {
+    <p class="wa-anchor-hint small fw-semibold mt-2 mb-0 d-flex align-items-center gap-1">
+      <app-icon name="clock" [size]="14" />
+      <span>{{ anchorHintText() }}</span>
+    </p>
+  }
+
+  @if (ranges().length > 0) {
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      @for (range of ranges(); track range.startMinute + '-' + range.endMinute) {
+        <span class="wa-range-chip tabular-nums wa-enter">
+          <span>{{ rangeChipLabel(range) }}</span>
+          @if (!disabled()) {
+            <button
+              type="button"
+              class="wa-range-chip-remove"
+              [attr.aria-label]="'Remove ' + rangeChipLabel(range)"
+              (click)="rangeRemoved.emit(range)"
+            >
+              <app-icon name="x" [size]="13" />
+            </button>
+          }
+        </span>
+      }
+    </div>
+  }
+</div>

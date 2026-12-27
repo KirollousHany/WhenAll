@@ -1,0 +1,55 @@
+<header class="wa-navbar sticky-top">
+  <nav class="container d-flex align-items-center justify-content-between py-2 gap-2" style="max-width: 68rem;">
+    <a routerLink="/" class="wa-brand d-inline-flex align-items-center gap-2 text-decoration-none">
+      <img src="logo.svg" alt="whenAll" width="32" height="32" class="rounded-3" />
+      <span class="fw-bold fs-5 tracking-tight">{{ i18n.t('brand.name') }}</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-2">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 wa-nav-btn"
+        (click)="i18n.toggleLanguage()"
+      >
+        <app-icon name="globe" [size]="15" />
+        <span>{{ i18n.t('nav.langToggle') }}</span>
+      </button>
+
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/rooms"
+          routerLinkActive="wa-nav-link-active"
+          class="btn btn-sm btn-outline-secondary wa-nav-btn"
+        >
+          {{ i18n.t('nav.myRooms') }}
+        </a>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 wa-nav-btn"
+          [attr.aria-label]="i18n.t('nav.logout')"
+          (click)="confirmLogoutOpen.set(true)"
+        >
+          <app-icon name="log-out" [size]="15" />
+          <span class="d-none d-sm-inline">{{ i18n.t('nav.logout') }}</span>
+        </button>
+      } @else {
+        <a routerLink="/login" class="btn btn-sm btn-outline-secondary wa-nav-btn">
+          {{ i18n.t('nav.login') }}
+        </a>
+        <a routerLink="/signup" class="btn btn-sm btn-primary wa-nav-btn d-none d-sm-inline-flex">
+          {{ i18n.t('nav.signup') }}
+        </a>
+      }
+    </div>
+  </nav>
+</header>
+
+<app-confirm-modal
+  [open]="confirmLogoutOpen()"
+  [title]="i18n.t('nav.logoutConfirmTitle')"
+  [message]="i18n.t('nav.logoutConfirmBody')"
+  [confirmLabel]="i18n.t('nav.logoutConfirmCta')"
+  [cancelLabel]="i18n.t('common.cancel')"
+  (cancelled)="confirmLogoutOpen.set(false)"
+  (confirmed)="confirmLogout()"
+/>

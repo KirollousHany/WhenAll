@@ -1,0 +1,231 @@
+<section class="container py-3 py-md-5 wa-join-container">
+  @if (facade.isLoading()) {
+    <div class="wa-card p-4 mb-3">
+      <app-skeleton width="55%" height="1.5rem" class="mb-2" />
+      <app-skeleton width="75%" height="0.9rem" class="mb-3" />
+      <app-skeleton width="100%" height="0.45rem" radius="999px" />
+    </div>
+    <div class="wa-card p-4">
+      <div class="row g-2">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div class="col-6"><app-skeleton width="100%" height="3.2rem" radius="0.85rem" /></div>
+        }
+      </div>
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state
+      [title]="i18n.t('join.errorTitle')"
+      [message]="errorMessage()!"
+      [retryLabel]="i18n.t('common.retry')"
+      (retry)="load()"
+    />
+  } @else if (room(); as r) {
+    <!-- Sticky room header -->
+    <div class="wa-card p-3 p-sm-4 mb-3 wa-enter">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+        <h1 class="h4 fw-bold mb-0">{{ r.title }}</h1>
+        <app-timezone-pill [timeZoneId]="r.timeZoneId" />
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center small mb-1">
+        <span class="fw-semibold text-primary tabular-nums">
+          {{ i18n.t('join.progressNote', { submitted: r.submittedCount, total: r.expectedParticipants }) }}
+        </span>
+      </div>
+      <div class="wa-progress-track" aria-hidden="true">
+        <div
+          class="wa-progress-fill"
+          [class.wa-progress-ready]="r.submittedCount >= r.expectedParticipants"
+          [style.transform]="'scaleX(' + progressRatio() + ')'"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Locked state (revealed) -->
+    @if (r.isRevealed && !isEditMode()) {
+      <app-empty-state
+        icon="lock"
+        [title]="i18n.t('join.lockedTitle')"
+        [description]="i18n.t('join.lockedDesc')"
+      />
+    } @else if (!activeName()) {
+      <!-- Step 1: Roster picker OR Open-count name input -->
+      @if (r.joinMode === 'OpenCount') {
+        @if (r.isFull) {
+          <app-empty-state
+            icon="check-circle"
+            [title]="i18n.t('join.roomFullTitle')"
+            [description]="i18n.t('join.roomFullDesc')"
+          />
+        } @else {
+          <div class="wa-card p-4 wa-enter wa-enter-delay-1">
+            <h2 class="h5 fw-bold mb-1">{{ i18n.t('join.openNameTitle') }}</h2>
+            <p class="small text-secondary mb-3">{{ i18n.t('join.openNameSubtitle') }}</p>
+
+            @if (validationError()) {
+              <div class="wa-alert-danger p-3 small mb-3 d-flex align-items-start gap-2" role="alert">
+                <app-icon name="alert-circle" [size]="16" class="mt-1" />
+                <span>{{ validationError() }}</span>
+              </div>
+            }
+
+            <form (ngSubmit)="continueWithOpenName()" class="d-flex flex-column flex-sm-row gap-2">
+              <input
+                type="text"
+                class="form-control"
+                maxlength="50"
+                name="openDisplayName"
+                [ngModel]="openNameDraft()"
+                [placeholder]="i18n.t('join.openNamePlaceholder')"
+                (ngModelChange)="openNameDraft.set($event); validationError.set(null)"
+              />
+              <button type="submit" class="btn btn-primary flex-shrink-0">
+                {{ i18n.t('join.openContinueBtn') }}
+              </button>
+            </form>
+          </div>
+        }
+      } @else if (r.unsubmittedParticipants.length === 0) {
+        <app-empty-state
+          icon="check-circle"
+          [title]="i18n.t('join.allSubmittedTitle')"
+          [description]="i18n.t('join.allSubmittedDesc')"
+        />
+      } @else {
+        <div class="wa-card p-4 wa-enter wa-enter-delay-1">
+          <h2 class="h5 fw-bold mb-1">{{ i18n.t('join.whoTitle') }}</h2>
+          <p class="small text-secondary mb-3">{{ i18n.t('join.whoSubtitle') }}</p>
+
+          @if (validationError()) {
+            <div class="wa-alert-danger p-3 small mb-3 d-flex align-items-start gap-2" role="alert">
+              <app-icon name="alert-circle" [size]="16" class="mt-1" />
+              <span>{{ validationError() }}</span>
+            </div>
+          }
+
+          <div class="wa-name-grid">
+            @for (person of r.unsubmittedParticipants; track person.id) {
+              <button
+                type="button"
+                class="wa-name-btn"
+                (click)="selectCandidate(person)"
+              >
+                <span class="fw-bold">{{ person.displayName }}</span>
+                @if (person.isHost) {
+                  <span class="wa-host-pill">{{ i18n.t('detail.hostTag') }}</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <!-- Step 2: Range-Tap Availability Editor -->
+      @if (justSaved()) {
+        <div class="wa-alert-success p-3 p-sm-4 mb-3 wa-enter">
+          <div class="d-flex align-items-start gap-2">
+            <app-icon name="check-circle" [size]="20" class="mt-1" />
+            <div>
+              <div class="fw-bold mb-1">{{ i18n.t('join.savedBannerTitle') }}</div>
+              <div class="small">{{ i18n.t('join.savedBannerNote') }}</div>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (r.isRevealed) {
+        <div class="wa-locked-banner p-3 mb-3 d-flex align-items-center gap-2 small fw-semibold">
+          <app-icon name="lock" [size]="16" />
+          <span>{{ i18n.t('join.lockedDesc') }}</span>
+        </div>
+      }
+
+      <div class="wa-card p-3 p-sm-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 wa-enter">
+        <div class="d-flex align-items-center gap-2">
+          <div class="wa-avatar-badge">
+            <app-icon name="users" [size]="16" />
+          </div>
+          <span class="fw-bold">
+            {{
+              isEditMode()
+                ? i18n.t('join.welcomeBack', { name: activeName()! })
+                : i18n.t('join.answeringAs', { name: activeName()! })
+            }}
+          </span>
+        </div>
+
+        @if (!isEditMode()) {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            (click)="clearSelection()"
+          >
+            {{ i18n.t('join.changePerson') }}
+          </button>
+        }
+      </div>
+
+      <p class="small text-secondary mb-3 px-1 d-flex align-items-start gap-2">
+        <app-icon name="clock" [size]="16" class="text-primary mt-1" />
+        <span>{{ i18n.t('join.helperBanner') }}</span>
+      </p>
+
+      <div class="d-flex flex-column gap-3 mb-3">
+        @for (day of r.days; track day; let idx = $index) {
+          <div class="wa-enter" [style.animation-delay.ms]="idx < 5 ? idx * 40 : 0">
+            <app-day-range-card
+              [dateIso]="day"
+              [startHour]="r.dailyStartHour"
+              [endHour]="r.dailyEndHour"
+              [selectedMinutes]="dayBlocksMap()[day] ?? []"
+              [pendingAnchor]="dayAnchorMap()[day] ?? null"
+              [disabled]="r.isRevealed || isBusyAllDays()"
+              (pointTapped)="onPointTapped(day, $event)"
+              (rangeRemoved)="onRangeRemoved(day, $event)"
+              (dayCleared)="onDayCleared(day)"
+            />
+          </div>
+        }
+      </div>
+
+      @if (!r.isRevealed) {
+        <div class="wa-card p-3 mb-3">
+          <div class="form-check m-0 d-flex align-items-center gap-2">
+            <input
+              id="busy-all-days"
+              type="checkbox"
+              class="form-check-input m-0"
+              [checked]="isBusyAllDays()"
+              (change)="toggleBusyAllDays($any($event.target).checked)"
+            />
+            <label for="busy-all-days" class="form-check-label small fw-semibold m-0">
+              {{ i18n.t('join.busyToggle') }}
+            </label>
+          </div>
+        </div>
+
+        @if (validationError()) {
+          <div class="wa-alert-danger p-3 small mb-3 d-flex align-items-start gap-2" role="alert">
+            <app-icon name="alert-circle" [size]="16" class="mt-1" />
+            <span>{{ validationError() }}</span>
+          </div>
+        }
+
+        <div class="wa-sticky-save">
+          <button
+            type="button"
+            class="btn btn-primary w-100 py-3 d-inline-flex align-items-center justify-content-center gap-2"
+            [disabled]="facade.isSaving()"
+            (click)="save()"
+          >
+            @if (facade.isSaving()) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            }
+            <app-icon name="check" [size]="18" />
+            <span>{{ isEditMode() ? i18n.t('join.updateBtn') : i18n.t('join.saveBtn') }}</span>
+          </button>
+        </div>
+      }
+    }
+  }
+</section>
